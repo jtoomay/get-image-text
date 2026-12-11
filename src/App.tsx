@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AccentPicker } from './components/AccentPicker';
 import { DropStage } from './components/DropStage';
 import { ResultCard, useCopied, type ImageItem } from './components/ResultCard';
 import { useTheme } from './theme';
@@ -121,9 +122,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <main className="page">
         <header className="masthead">
-          <button type="button" className="button masthead__theme" onClick={toggleTheme}>
-            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-          </button>
+          <div className="masthead__tools">
+            <AccentPicker />
+            <button type="button" className="button masthead__theme" onClick={toggleTheme}>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
+          </div>
           <h1>Get the text out of an image</h1>
           <p>
             The reading happens in this browser tab. The image and its text stay on this computer and are

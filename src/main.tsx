@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import './styles.css';
+import { applyStoredAccent } from './accent';
 import { applyStoredTheme } from './theme';
 
 applyStoredTheme();
+applyStoredAccent();
 
 const queryClient = new QueryClient({
   defaultOptions: {
