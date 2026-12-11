@@ -13,6 +13,8 @@ export type ImageItem = {
 
 type Props = {
   item: ImageItem;
+  /** True for the most recently added image, the one the page scrolls to. */
+  newest: boolean;
   onText: (id: string, text: string) => void;
   onRemove: (id: string) => void;
 };
@@ -31,11 +33,13 @@ export function useCopied(): [boolean, (text: string) => void] {
   return [copied, copy];
 }
 
-export function ResultCard({ item, onText, onRemove }: Props) {
+export function ResultCard({ item, newest, onText, onRemove }: Props) {
   const { read, stage, status, error } = useRecognize();
   const [copied, copy] = useCopied();
   const textarea = useRef<HTMLTextAreaElement>(null);
   const viewer = useRef<HTMLDialogElement>(null);
+  const card = useRef<HTMLLIElement>(null);
+  const body = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
   const start = () => read(item.file, { onSuccess: (text) => onText(item.id, text) });
@@ -55,6 +59,24 @@ export function ResultCard({ item, onText, onRemove }: Props) {
     box.style.height = `${box.scrollHeight}px`;
   }, [item.text, status]);
 
+  // When the newest image's text arrives, scroll down smoothly to show it.
+  // Long text stops short of its end so the start of it stays on screen.
+  const succeeded = status === 'success';
+  useEffect(() => {
+    if (!succeeded || !newest) return;
+    const frame = requestAnimationFrame(() => {
+      if (!card.current || !body.current) return;
+      const margin = 24;
+      const toShowEnd = card.current.getBoundingClientRect().bottom + margin - window.innerHeight;
+      const toKeepStart = body.current.getBoundingClientRect().top - margin;
+      const distance = Math.min(toShowEnd, toKeepStart);
+      if (distance <= 0) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({ top: distance, behavior: calm ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [succeeded]);
+
   const busy = status === 'idle' || status === 'pending';
   const percent = Math.round(stage.progress * 100);
   const busyLabel =
@@ -66,6 +88,7 @@ export function ResultCard({ item, onText, onRemove }: Props) {
 
   return (
     <motion.li
+      ref={card}
       className="card"
       layout="position"
       initial={{ opacity: 0, y: -28, scale: 1.04, rotate: -1.2 }}
@@ -117,7 +140,7 @@ export function ResultCard({ item, onText, onRemove }: Props) {
         </div>
       </dialog>
 
-      <div className="card__body">
+      <div className="card__body" ref={body}>
         <div className="card__bar">
           <span className="card__name" title={item.name}>
             {item.name}

@@ -161,8 +161,8 @@ export default function App() {
 
         <ul className="results">
           <AnimatePresence initial={false}>
-            {items.map((item) => (
-              <ResultCard key={item.id} item={item} onText={setText} onRemove={remove} />
+            {items.map((item, index) => (
+              <ResultCard key={item.id} item={item} newest={index === 0} onText={setText} onRemove={remove} />
             ))}
           </AnimatePresence>
         </ul>
