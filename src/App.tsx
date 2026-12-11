@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { DropStage } from './components/DropStage';
 import { ResultCard, useCopied, type ImageItem } from './components/ResultCard';
+import { useTheme } from './theme';
 
 type Frame = { top: number; left: number; width: number; height: number };
 
@@ -16,6 +17,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [dragFrom, setDragFrom] = useState<Frame | null>(null);
   const [allCopied, copyAll] = useCopied();
+  const [theme, toggleTheme] = useTheme();
   const stage = useRef<HTMLButtonElement>(null);
   const pasteCount = useRef(0);
 
@@ -119,6 +121,9 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <main className="page">
         <header className="masthead">
+          <button type="button" className="button masthead__theme" onClick={toggleTheme}>
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
           <h1>Get the text out of an image</h1>
           <p>
             The reading happens in this browser tab. The image and its text stay on this computer and are
