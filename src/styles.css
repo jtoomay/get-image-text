@@ -287,25 +287,136 @@ body {
 }
 
 .card {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   background: var(--sheet);
   box-shadow: var(--sheet-shadow);
 }
 
+/* The preview is a button: it opens the image at full size. */
 .card__image {
   position: relative;
-  align-self: start;
-  margin: 1rem 0 1rem 1rem;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   background: var(--table);
+  cursor: zoom-in;
 }
 .card__image img {
   display: block;
   width: 100%;
-  max-height: 22rem;
-  object-fit: contain;
-  object-position: top;
+  height: clamp(9rem, 26vh, 15rem);
+  object-fit: cover;
+  object-position: top left;
+  transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s;
+}
+.card__image:hover img,
+.card__image:focus-visible img {
+  scale: 1.03;
+  filter: brightness(0.82);
+}
+.card__image:focus-visible {
+  outline-offset: -3px;
+  outline-color: var(--marker);
+}
+
+/* A small badge that is always there, and spells itself out on hover or focus. */
+.card__expand {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3);
+  transition: background-color 0.15s, color 0.15s;
+}
+.card__expand svg {
+  flex-shrink: 0;
+}
+.card__expand-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, margin 0.3s;
+}
+.card__image:hover .card__expand,
+.card__image:focus-visible .card__expand {
+  background: var(--marker);
+  color: var(--on-marker);
+}
+.card__image:hover .card__expand-label,
+.card__image:focus-visible .card__expand-label {
+  max-width: 8rem;
+  margin-left: 0.5rem;
+  opacity: 1;
+}
+
+/* Full-size viewer */
+
+.viewer {
+  width: fit-content;
+  max-width: min(94vw, 90rem);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity 0.2s, scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  scale: 1;
+}
+@starting-style {
+  .viewer[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.viewer::backdrop {
+  background: rgb(8 13 24 / 0);
+  transition: background-color 0.25s, overlay 0.25s allow-discrete, display 0.25s allow-discrete;
+}
+.viewer[open]::backdrop {
+  background: rgb(8 13 24 / 0.72);
+}
+@starting-style {
+  .viewer[open]::backdrop {
+    background: rgb(8 13 24 / 0);
+  }
+}
+.viewer__bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+.viewer__image {
+  min-height: 0;
+  overflow: auto;
+  background: var(--table);
+}
+.viewer__image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .card__scan {
@@ -379,22 +490,19 @@ body {
   outline-offset: 8px;
 }
 
-@media (max-width: 40rem) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .card__image {
-    margin: 1rem 1rem 0;
-  }
-  .card__image img {
-    max-height: 12rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stage,
   .stage .crop,
-  .button {
+  .button,
+  .card__image img,
+  .card__expand,
+  .card__expand-label,
+  .viewer,
+  .viewer::backdrop {
     transition: none;
+  }
+  .card__image:hover img,
+  .card__image:focus-visible img {
+    scale: 1;
   }
 }

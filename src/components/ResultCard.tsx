@@ -35,6 +35,7 @@ export function ResultCard({ item, onText, onRemove }: Props) {
   const { read, stage, status, error } = useRecognize();
   const [copied, copy] = useCopied();
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
   const started = useRef(false);
 
   const start = () => read(item.file, { onSuccess: (text) => onText(item.id, text) });
@@ -72,8 +73,13 @@ export function ResultCard({ item, onText, onRemove }: Props) {
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
       transition={{ type: 'spring', stiffness: 320, damping: 26 }}
     >
-      <div className="card__image">
-        <img src={item.url} alt={`The image ${item.name}`} />
+      <button
+        type="button"
+        className="card__image"
+        aria-label={`View ${item.name} at full size`}
+        onClick={() => viewer.current?.showModal()}
+      >
+        <img src={item.url} alt="" />
         {busy && stage.phase === 'reading' && (
           <motion.span
             className="card__scan"
@@ -83,7 +89,33 @@ export function ResultCard({ item, onText, onRemove }: Props) {
             transition={{ type: 'spring', stiffness: 60, damping: 20 }}
           />
         )}
-      </div>
+        <span className="card__expand" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
+          </svg>
+          <span className="card__expand-label">View full size</span>
+        </span>
+      </button>
+
+      <dialog
+        ref={viewer}
+        className="viewer"
+        aria-label={item.name}
+        // A click on the backdrop lands on the dialog element itself.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="viewer__bar">
+          <span className="card__name">{item.name}</span>
+          <button type="button" className="button" onClick={() => viewer.current?.close()}>
+            Close
+          </button>
+        </div>
+        <div className="viewer__image">
+          <img src={item.url} alt={`The image ${item.name}`} />
+        </div>
+      </dialog>
 
       <div className="card__body">
         <div className="card__bar">
