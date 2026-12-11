@@ -2,17 +2,25 @@
 @import '@fontsource-variable/instrument-sans/index.css';
 
 :root {
-  --table: #e6ecf2;
-  --sheet: #f9fbfc;
-  --ink: #14213d;
-  --slate: #5b6b82;
-  --marker: #ffd84d;
-  --error: #c2342b;
-  --line: rgb(20 33 61 / 0.14);
-  /* Text on the highlighter yellow stays dark in both themes. */
-  --on-marker: #14213d;
-  --glow: #f3f6f9;
-  --shadow: 20 33 61;
+  /* Palette taken from toomay.dev: warm paper, wine-red brand, pink-red glow. */
+  --table: #fbf7f5;
+  --sheet: #fff;
+  --ink: #1a0f13;
+  --slate: #5e4e54;
+  --line: #e6dad8;
+  /* Solid buttons and text selection, with white text on top. */
+  --brand: #880830;
+  --brand-hover: #a50e3c;
+  --on-brand: #fff;
+  /* Crop marks and other fine lines. */
+  --accent: #880830;
+  /* The highlighter: drag state, scan band, hover badge. */
+  --marker: #e0335f;
+  --on-marker: #fff;
+  /* The brand is already red, so problems are amber. */
+  --error: #b86e00;
+  --glow: #fff;
+  --shadow: 26 15 19;
   color-scheme: light;
 
   --display: 'Bricolage Grotesque Variable', 'Segoe UI', sans-serif;
@@ -26,25 +34,31 @@
    two blocks the same. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --table: #0e1626;
-    --sheet: #18233a;
-    --ink: #e9eef5;
-    --slate: #9aa8bd;
-    --error: #ff8a80;
-    --line: rgb(233 238 245 / 0.18);
-    --glow: #16213a;
+    --table: #0b0709;
+    --sheet: #151013;
+    --ink: #f5eef0;
+    --slate: #b5a6ac;
+    --line: #2e2227;
+    --accent: #f04a72;
+    --marker: #ff4d6d;
+    --on-marker: #1a0f13;
+    --error: #ffb547;
+    --glow: #1e161a;
     --shadow: 0 0 0;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --table: #0e1626;
-  --sheet: #18233a;
-  --ink: #e9eef5;
-  --slate: #9aa8bd;
-  --error: #ff8a80;
-  --line: rgb(233 238 245 / 0.18);
-  --glow: #16213a;
+  --table: #0b0709;
+  --sheet: #151013;
+  --ink: #f5eef0;
+  --slate: #b5a6ac;
+  --line: #2e2227;
+  --accent: #f04a72;
+  --marker: #ff4d6d;
+  --on-marker: #1a0f13;
+  --error: #ffb547;
+  --glow: #1e161a;
   --shadow: 0 0 0;
   color-scheme: dark;
 }
@@ -72,12 +86,12 @@ body {
 }
 
 ::selection {
-  background: var(--marker);
-  color: var(--on-marker);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -118,7 +132,7 @@ body {
   position: absolute;
   width: 1.5rem;
   height: 1.5rem;
-  border: 0 solid var(--ink);
+  border: 0 solid var(--accent);
   pointer-events: none;
 }
 .crop--tl { top: -1px; left: -1px; border-top-width: 3px; border-left-width: 3px; }
@@ -210,7 +224,7 @@ body {
 .dragframe {
   position: fixed;
   z-index: 10;
-  background: rgb(255 216 77 / 0.16);
+  background: color-mix(in srgb, var(--marker) 12%, transparent);
   pointer-events: none;
 }
 .dragframe .crop {
@@ -266,14 +280,13 @@ body {
   border-color: var(--ink);
 }
 .button--primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--sheet);
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 .button--primary:hover {
-  border-color: var(--marker);
-  background: var(--marker);
-  color: var(--on-marker);
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
 }
 
 /* Results */
@@ -389,15 +402,15 @@ body {
   }
 }
 .viewer::backdrop {
-  background: rgb(8 13 24 / 0);
+  background: rgb(11 7 9 /0);
   transition: background-color 0.25s, overlay 0.25s allow-discrete, display 0.25s allow-discrete;
 }
 .viewer[open]::backdrop {
-  background: rgb(8 13 24 / 0.72);
+  background: rgb(11 7 9 /0.72);
 }
 @starting-style {
   .viewer[open]::backdrop {
-    background: rgb(8 13 24 / 0);
+    background: rgb(11 7 9 /0);
   }
 }
 .viewer__bar {
@@ -428,7 +441,7 @@ body {
   translate: 0 -50%;
   background: var(--marker);
   opacity: 0.75;
-  box-shadow: 0 0 1.5rem 0.25rem rgb(255 216 77 / 0.6);
+  box-shadow: 0 0 1.5rem 0.25rem color-mix(in srgb, var(--marker) 60%, transparent);
 }
 
 .card__body {
